@@ -9,6 +9,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.Map;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -35,13 +37,11 @@ class FilmControllerTest {
 
         String response = mockMvc.perform(post("/films")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "name": "Interstellar",
-                                    "duration": 169,
-                                    "releaseDate": "2014-11-07"
-                                }
-                                """))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Interstellar",
+                                "duration", 169,
+                                "releaseDate", "2014-11-07"
+                        ))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Interstellar"))
@@ -53,13 +53,11 @@ class FilmControllerTest {
 
         mockMvc.perform(put("/films")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "id": %d,
-                                    "name": "Interstellar Updated",
-                                    "duration": 170
-                                }
-                                """.formatted(id)))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "id", id,
+                                "name", "Interstellar Updated",
+                                "duration", 170
+                        ))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.name").value("Interstellar Updated"));
@@ -75,12 +73,10 @@ class FilmControllerTest {
     void shouldRejectInvalidFilm() throws Exception {
         mockMvc.perform(post("/films")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "name": "",
-                                    "duration": 0
-                                }
-                                """))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "",
+                                "duration", 0
+                        ))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").isNotEmpty());
     }
@@ -89,13 +85,11 @@ class FilmControllerTest {
     void shouldRejectTooEarlyReleaseDate() throws Exception {
         mockMvc.perform(post("/films")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "name": "Film",
-                                    "duration": 120,
-                                    "releaseDate": "1895-12-27"
-                                }
-                                """))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Film",
+                                "duration", 120,
+                                "releaseDate", "1895-12-27"
+                        ))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").isNotEmpty());
     }
@@ -112,13 +106,11 @@ class FilmControllerTest {
     void shouldReturnNotFoundForUnknownFilm() throws Exception {
         mockMvc.perform(put("/films")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "id": 999999,
-                                    "name": "Unknown",
-                                    "duration": 120
-                                }
-                                """))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "id", 999999,
+                                "name", "Unknown",
+                                "duration", 120
+                        ))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").isNotEmpty());
     }

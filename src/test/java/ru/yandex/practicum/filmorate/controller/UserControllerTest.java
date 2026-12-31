@@ -9,6 +9,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.Map;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -35,12 +37,10 @@ class UserControllerTest {
 
         String response = mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "login": "ivan",
-                                    "email": "ivan@example.com"
-                                }
-                                """))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "login", "ivan",
+                                "email", "ivan@example.com"
+                        ))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("ivan"))
@@ -52,13 +52,11 @@ class UserControllerTest {
 
         mockMvc.perform(put("/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "id": %d,
-                                    "login": "ivan_updated",
-                                    "email": "ivan@example.com"
-                                }
-                                """.formatted(id)))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "id", id,
+                                "login", "ivan_updated",
+                                "email", "ivan@example.com"
+                        ))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.name").value("ivan_updated"));
@@ -74,12 +72,10 @@ class UserControllerTest {
     void shouldRejectInvalidUser() throws Exception {
         mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "login": "ivan",
-                                    "email": "invalid-email"
-                                }
-                                """))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "login", "ivan",
+                                "email", "invalid-email"
+                        ))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").isNotEmpty());
     }
@@ -88,13 +84,11 @@ class UserControllerTest {
     void shouldRejectInvalidIdOnUpdate() throws Exception {
         mockMvc.perform(put("/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "id": 0,
-                                    "login": "ivan",
-                                    "email": "ivan@example.com"
-                                }
-                                """))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "id", 0,
+                                "login", "ivan",
+                                "email", "ivan@example.com"
+                        ))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").isNotEmpty());
     }
@@ -103,13 +97,11 @@ class UserControllerTest {
     void shouldReturnNotFoundForUnknownUser() throws Exception {
         mockMvc.perform(put("/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "id": 999999,
-                                    "login": "unknown",
-                                    "email": "unknown@example.com"
-                                }
-                                """))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "id", 999999,
+                                "login", "unknown",
+                                "email", "unknown@example.com"
+                        ))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").isNotEmpty());
     }
