@@ -1,12 +1,34 @@
 package ru.yandex.practicum.filmorate.model;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 /**
- * Film.
+ * Представляет фильм в каталоге Filmorate.
  */
 @Getter
 @Setter
 public class Film {
+
+    private int id;
+
+    @NotBlank
+    private String name;
+
+    @Size(max = 200)
+    private String description;
+
+    private LocalDate releaseDate;
+
+    /**
+     * Продолжительность фильма в минутах.
+     */
+    @Positive
+    private int duration;
+
 }
